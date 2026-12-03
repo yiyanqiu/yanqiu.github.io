@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>提瓦特恋爱人格测试</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap">
+<style>
+/* ============ 基础与配色（想换主题色改这里即可） ============ */
+:root{
+  --bg:#FFF7F1;
+  --card:#FFFFFF;
+  --ink:#4A3F44;
+  --sub:#9C8B91;
+  --pink:#FFB6C9;
+  --purple:#C9B6FF;
+  --blue:#A8D8FF;
+  --peach:#FFE4D6;
+  --line:#F3E7EC;
+  --shadow:0 10px 30px rgba(214,164,180,.18);
+  --radius:22px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{
+  font-family:'Noto Sans SC',-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;
+  background:var(--bg);color:var(--ink);min-height:100vh;
+}
+.phone{max-width:430px;margin:0 auto;min-height:100vh;position:relative;overflow:hidden;}
+.view{display:none;padding:24px 20px 40px;animation:fade .35s ease;}
+.view.active{display:block;}
+@keyframes fade{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+
+.deco{position:fixed;inset:0;pointer-events:none;z-index:0;}
+.deco span{position:absolute;border-radius:50%;filter:blur(2px);opacity:.5;}
+
+/* ============ 首页（高级感 · 提瓦特背景） ============ */
+#view-home{
+  min-height:100vh;
+  background:url("assets/home_bg1.jpg") center/cover no-repeat;
+  position:relative;
+}
+#view-home::before{
+  content:"";position:absolute;inset:0;z-index:0;
+  background:linear-gradient(180deg,rgba(238,246,249,.5) 0%,rgba(232,241,245,.72) 42%,rgba(224,234,239,.92) 100%);
+}
+#view-home > *{position:relative;z-index:1;}
+.home-hero{text-align:center;padding-top:72px;}
+.badge{display:inline-block;border:1px solid rgba(47,72,88,.25);background:rgba(255,255,255,.35);color:#3E5C6B;font-size:12px;font-weight:500;letter-spacing:2px;padding:7px 16px;border-radius:999px;margin-bottom:26px;backdrop-filter:blur(6px);}
+.home-hero h1{font-size:31px;font-weight:800;line-height:1.4;letter-spacing:2px;color:#263844;}
+.home-hero h1 .hl{color:#B8924F;}
+.home-hero p{margin-top:16px;color:#4A5E68;font-size:14px;line-height:1.8;letter-spacing:.5px;}
+
+.gender-box{background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.75);border-radius:20px;padding:24px 18px;backdrop-filter:blur(14px);box-shadow:0 18px 40px rgba(70,100,115,.16);margin-top:14px;}
+.gender-box h3{font-size:14px;font-weight:600;letter-spacing:1px;color:#334853;margin-bottom:16px;}
+.gender-opts{display:flex;gap:10px;}
+.gender-opt{flex:1;text-align:center;padding:15px 0;border:1px solid rgba(47,72,88,.18);border-radius:14px;font-size:14px;color:#5A7078;background:rgba(255,255,255,.4);cursor:pointer;transition:.2s;letter-spacing:1px;}
+.gender-opt.on{border-color:#2F4858;background:#2F4858;color:#fff;font-weight:600;}
+
+.btn{display:block;width:100%;border:none;cursor:pointer;font-family:inherit;}
+.btn-primary{margin-top:28px;padding:17px;border-radius:16px;font-size:16px;font-weight:600;letter-spacing:3px;color:#fff;background:linear-gradient(135deg,#2F4858,#3E5C6B);box-shadow:0 14px 28px rgba(47,72,88,.28);}
+.btn-primary:active{transform:scale(.98);}
+.btn-ghost{margin-top:14px;padding:14px;border-radius:16px;font-size:14px;color:#5A7078;background:rgba(255,255,255,.4);}
+.disclaimer{margin-top:24px;text-align:center;font-size:11px;color:#6E828A;line-height:1.7;letter-spacing:.5px;}
+
+/* ============ 答题页（参考首页青灰蓝渐变） ============ */
+#view-quiz{min-height:100vh;background:linear-gradient(180deg,#EEF6F9 0%,#E8F1F5 42%,#E0EAEF 100%);}
+.quiz-top{display:flex;align-items:center;gap:12px;margin-bottom:20px;}
+.progress{flex:1;height:8px;background:#DCE8ED;border-radius:999px;overflow:hidden;}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3E5C6B,#7FB8D9);border-radius:999px;transition:width .3s;}
+.qnum{font-size:13px;color:#5A7078;font-weight:500;}
+.q-title{font-size:19px;font-weight:700;line-height:1.6;margin:18px 4px 22px;color:#263844;}
+.option{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:rgba(255,255,255,.72);border:1.5px solid rgba(47,72,88,.14);border-radius:18px;padding:17px 16px;margin-bottom:14px;cursor:pointer;transition:.2s;backdrop-filter:blur(6px);}
+.option .dot{flex:none;width:28px;height:28px;border-radius:50%;background:#E4EEF2;color:#3E5C6B;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.option span.txt{font-size:15px;line-height:1.6;color:#334853;}
+.option:active,.option.sel{border-color:#2F4858;background:linear-gradient(135deg,#FFFFFF,#EAF2F5);}
+.option.sel .dot{background:#2F4858;color:#fff;}
+
+/* ============ 结果页 ============ */
+#view-result{position:relative;min-height:100vh;background-color:var(--bg);}
+#view-result > *{position:relative;z-index:1;}
+
+/* 立绘大图卡（参考图1） */
+.hero-card{position:relative;border-radius:26px;overflow:hidden;box-shadow:var(--shadow);padding:20px 18px 16px;min-height:380px;background:linear-gradient(160deg,#F3ECFF,#FFF7F1 60%);}
+.hero-top{display:flex;align-items:center;gap:12px;position:relative;z-index:2;}
+.ele-badge{width:46px;height:46px;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:var(--shadow);}
+.hero-name{font-size:24px;font-weight:900;}
+.hero-title{font-size:12px;color:var(--sub);margin-top:2px;}
+.hero-stand{position:absolute;right:-8px;bottom:0;height:300px;object-fit:contain;z-index:1;mix-blend-mode:multiply;}
+.hero-quote{position:relative;z-index:2;margin-top:12px;background:rgba(255,255,255,.74);backdrop-filter:blur(4px);border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.7;color:#6B5E63;}
+/* 整卡海报模式：整图铺满主图卡，隐藏叠加文字层 */
+.hero-card.card-mode{padding:0;min-height:0;background:none;}
+.hero-card.card-mode .hero-top,.hero-card.card-mode .hero-quote{display:none;}
+.hero-card.card-mode .hero-stand{position:static;width:100%;height:auto;object-fit:cover;mix-blend-mode:normal;display:block;border-radius:26px;}
+
+/* 角色信息卡（参考图2） */
+.info-card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-top:16px;}
+.info-head{display:flex;align-items:center;gap:12px;}
+.info-head img{width:54px;height:54px;border-radius:16px;object-fit:cover;object-position:center 25%;}
+.info-head .nm{font-size:18px;font-weight:800;}
+.stars{color:#F5B942;font-size:13px;letter-spacing:2px;margin-top:2px;}
+.info-stand{width:100%;height:220px;object-fit:contain;margin:6px 0;}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.info-item{background:#FAF5F7;border-radius:14px;padding:12px 14px;}
+.info-item span{display:block;font-size:11px;color:var(--sub);margin-bottom:4px;}
+.info-item b{font-size:14px;font-weight:700;}
+
+/* 名片卡（参考图3） */
+.namecard{margin:18px auto 0;width:78%;max-width:280px;background:linear-gradient(180deg,#fff,#F6F0FF);border:2px solid #fff;border-radius:22px;box-shadow:var(--shadow);padding:16px 14px;text-align:center;}
+.nc-stand{height:200px;object-fit:contain;}
+.nc-quote{font-size:12px;color:var(--sub);line-height:1.6;margin:8px 0;}
+.nc-foot{font-size:12px;color:#C97B5E;border-top:1px dashed var(--line);padding-top:10px;letter-spacing:1px;}
+
+/* 角色总数统计条 */
+.roster-strip{margin-top:16px;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;display:flex;align-items:center;gap:14px;}
+.roster-num{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--pink),var(--purple));color:#fff;border-radius:16px;padding:12px 14px;min-width:88px;}
+.roster-num b{font-size:22px;font-weight:900;line-height:1;}
+.roster-num span{font-size:11px;margin-top:4px;opacity:.92;}
+.roster-meta{font-size:13px;line-height:1.7;color:var(--sub);}
+.roster-meta b{color:var(--ink);font-weight:700;}
+.roster-note{font-size:11px;color:#C4B5BA;margin-top:4px;}
+
+/* 图片缺失/加载失败时的占位兜底 */
+.img-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;}
+.ph-ic{font-size:22px;}
+.ph-tx{font-weight:900;color:#8A7680;}
+.info-head .img-ph{width:54px;height:54px;border-radius:16px;flex:none;}
+.info-head .ph-tx{font-size:18px;}
+
+/* 人格解读 */
+.result-type{margin-top:20px;background:var(--card);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);}
+.result-type h2{font-size:17px;font-weight:800;margin-bottom:8px;}
+.result-type p{font-size:14px;color:var(--sub);line-height:1.8;}
+.block{background:var(--card);border-radius:var(--radius);padding:18px 20px;margin-top:16px;box-shadow:var(--shadow);}
+.block h3{font-size:15px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.block h3 .ic{width:24px;height:24px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;}
+.block p{font-size:14px;line-height:1.85;color:#6B5E63;}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;}
+.chip{font-size:12px;background:var(--peach);color:#C97B5E;padding:6px 12px;border-radius:999px;}
+.color-strip{display:flex;align-items:center;gap:12px;margin-top:6px;}
+.color-dot{width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:var(--shadow);}
+.color-strip span{font-size:13px;color:var(--sub);}
+</style>
+</head>
+<body>
+<div class="deco" id="deco"></div>
+<div class="phone">
+
+  <!-- ===== 视图：首页 ===== -->
+  <section class="view active" id="view-home">
+    <div class="home-hero">
+      <div class="badge">✨ 提瓦特恋爱人格小测试</div>
+      <h1>测测你在提瓦特<br>会被谁的灵魂<strong class="hl">偏爱</strong>？</h1>
+      <p>从 30 道题中随机抽取 16 道，匹配最契合你的本命角色<br>看看你们会在七国的哪里相遇～</p>
+    </div>
+
+    <div class="gender-box">
+      <h3>你是？（决定匹配角色的性别）</h3>
+      <div class="gender-opts" id="genderOpts"></div>
+    </div>
+
+    <button class="btn btn-primary" id="btnStart">开始测试 →</button>
+    <p class="disclaimer">本测试仅为粉丝趣味娱乐，非专业心理测评；<br>角色相关版权归米哈游所有，本站与官方无任何联动。</p>
+  </section>
+
+  <!-- ===== 视图：答题页 ===== -->
+  <section class="view" id="view-quiz">
+    <div class="quiz-top">
+      <div class="progress"><i id="bar"></i></div>
+      <div class="qnum" id="qnum">1/16</div>
+    </div>
+    <div class="q-title" id="qTitle"></div>
+    <div id="optionList"></div>
+  </section>
+
+  <!-- ===== 视图：结果页 ===== -->
+  <section class="view" id="view-result">
+    <!-- 立绘大图卡 -->
+    <div class="hero-card" id="heroCard">
+      <div class="hero-top">
+        <div class="ele-badge" id="resElement"></div>
+        <div>
+          <div class="hero-name" id="resName"></div>
+          <div class="hero-title" id="resTitle"></div>
+        </div>
+      </div>
+      <img class="hero-stand" id="resStandMain" alt="角色立绘">
+      <div class="hero-quote" id="resQuote"></div>
+    </div>
+
+    <!-- 人格解读 -->
+    <div class="result-type">
+      <h2 id="resType"></h2>
+      <p id="resTypeReason"></p>
+    </div>
+    <div class="block">
+      <h3><span class="ic" style="background:#FFF0F4">💞</span>为什么ta和你最适配</h3>
+      <p id="resMatch"></p>
+    </div>
+    <div class="block">
+      <h3><span class="ic" style="background:#F3ECFF">📍</span>你们的最佳约会地点</h3>
+      <p id="resSpot"></p>
+    </div>
+    <div class="block">
+      <h3><span class="ic" style="background:#FFF7E6">🎀</span>你们的爱情象征物</h3>
+      <div class="chips" id="resSymbol"></div>
+    </div>
+    <div class="block">
+      <h3><span class="ic" style="background:#EAF6FF">🎨</span>你们的爱情象征色</h3>
+      <div class="color-strip">
+        <div class="color-dot" id="resColorDot"></div>
+        <span id="resColorName"></span>
+      </div>
+    </div>
+    <button class="btn btn-ghost" id="btnRetry">重新测一次</button>
+  </section>
+
+</div>
+
+<script>
+/* =====================================================================
+ *  可编辑数据区：改题库 / 文案 / 角色图，都在下面这一段
+ *  选项 type：A=契约守护  B=自由浪漫  C=炽烈奔赴  D=智性共情
+ * ===================================================================== */
+const CONFIG = {
+  title: "提瓦特恋爱人格测试",
+  // 性别选项：male=男生(匹配女角色)  female=女生(匹配男角色)  any=不限
+  genders: [
+    { id: "male",   label: "男生" },
+    { id: "female", label: "女生" },
+    { id: "any",    label: "不限" }
+  ],
+
+  // 题库共 30 题，每次随机抽取 16 题作答
+  questions: [
+    { q: "若在提瓦特有一场命中注定的初遇，你更偏爱以下哪个场景？",
+      options: [
+        { text: "璃月海灯节的群玉阁宴会上，TA脸颊微红，眼含秋水的望着你", type: "A" },
+        { text: "枫丹水道的游船上，TA轻轻弹着小调，你微笑凝望", type: "B" },
+        { text: "纳塔部落的篝火庆典上，TA拉着你加入竞技舞蹈，眼里燃着明亮的光", type: "C" },
+        { text: "须弥雨林的秘境入口，TA耐心提醒你前方有陷阱，轻轻地护着你", type: "D" }
+      ] },
+    { q: "和心动的人安排一日约会，你更想去以下哪个地方？",
+      options: [
+        { text: "至冬北国至冬宫顶端，俯瞰雪国全城", type: "A" },
+        { text: "蒙德风起地大橡树下，静听风吟", type: "B" },
+        { text: "稻妻鸣神大社樱花树下，一起赏樱花看烟火", type: "C" },
+        { text: "须弥沙漠三王殿内，体验时间静止的奥妙", type: "D" }
+      ] },
+    { q: "以下哪个模式的细节，最能让你瞬间心动？",
+      options: [
+        { text: "像璃月的守护一样，给你满满安全感", type: "A" },
+        { text: "像蒙德的吟游诗人一样，永远给你自由和新鲜", type: "B" },
+        { text: "像纳塔的勇者一样，遇到危险时毫不犹豫的护你周全", type: "C" },
+        { text: "像枫丹的剧院演员一般，给你优雅和高贵感", type: "D" }
+      ] },
+    { q: "你们一同冒险时意外引来了魔物围攻，你的第一反应更偏向？",
+      options: [
+        { text: "立刻将TA护在身后，冷静排布战术，稳妥开路", type: "A" },
+        { text: "牵起TA的手，依靠风之翼缓缓远离敌人", type: "B" },
+        { text: "直接召出武器和TA一起正面应敌，配合默契", type: "C" },
+        { text: "先观察魔物习性弱点，和TA一起布置陷阱，安全撤离", type: "D" }
+      ] },
+    { q: "两人闹别扭陷入冷战，你更倾向怎么处理？",
+      options: [
+        { text: "有条理地梳理问题根源，达成共识", type: "A" },
+        { text: "找个有趣的话题搭话，轻松翻篇", type: "B" },
+        { text: "直接找对方说开，吵完反而觉得更亲近", type: "C" },
+        { text: "先反思自身，再试探着关心对方的情绪，慢慢拉近距离", type: "D" }
+      ] },
+    { q: "对方因为挑战秘境失利、材料没刷出来心情低落，你会怎么安慰？",
+      options: [
+        { text: "默默查好秘境刷新时间，备好补给等下次一起打", type: "A" },
+        { text: "拉着TA去看夜景散心，做点和战斗无关的轻松小事", type: "B" },
+        { text: "变着法子带TA开心，还塞给TA特意准备的小惊喜", type: "C" },
+        { text: "安静坐在旁边，等TA愿意吐槽时认真听，帮TA分析配装优化思路", type: "D" }
+      ] },
+    { q: "以下最贴近你喜欢的表达方式？",
+      options: [
+        { text: "把TA规划进自己的未来，用实打实的行动证明心意", type: "A" },
+        { text: "和TA分享所有奇闻趣事，带TA体验一切新鲜事物", type: "B" },
+        { text: "直白大方宣告心意，明目张胆地偏爱，让所有人都看见", type: "C" },
+        { text: "记住TA所有的喜好与习惯，在细节里藏满温柔", type: "D" }
+      ] },
+    { q: "你理想中的恋爱日常，更像哪个国家的生活节奏？",
+      options: [
+        { text: "各自忙碌，彼此牵挂，回头时对方永远都在", type: "A" },
+        { text: "随性自在，一起看展听剧，永远有新鲜话题", type: "B" },
+        { text: "热热闹闹，每天都有小惊喜和小确幸", type: "C" },
+        { text: "彼此滋养，一起读书成长，安静又踏实", type: "D" }
+      ] },
+    { q: "对于感情里的承诺，你的看法最贴合？",
+      options: [
+        { text: "说出口的话就要做到，承诺是感情的底线", type: "A" },
+        { text: "不喜欢沉重的承诺，享受当下的快乐最重要", type: "B" },
+        { text: "承诺要贯彻到底，是跨越时间的心意证明", type: "C" },
+        { text: "比起口头承诺，彼此懂得、心意相通更重要", type: "D" }
+      ] },
+    { q: "恋爱纪念日，你更希望怎么度过？",
+      options: [
+        { text: "提前备好用心的礼物，安排好所有行程，稳妥周全", type: "A" },
+        { text: "临时起意去短途旅行，随走随停，全凭心意", type: "B" },
+        { text: "办一场热闹的小聚会，留下鲜活炽热的回忆", type: "C" },
+        { text: "写一封长信，聊聊彼此的心意与这段时间的成长", type: "D" }
+      ] },
+    { q: "你最容易被以下哪种提瓦特特质的人吸引？",
+      options: [
+        { text: "成熟稳重有担当，站在那里就让人安心", type: "A" },
+        { text: "自由洒脱有趣鲜活，永远不会让人觉得枯燥", type: "B" },
+        { text: "热烈直白元气满满，能点燃所有平淡的时刻", type: "C" },
+        { text: "温柔通透有智慧，能接住你所有的情绪", type: "D" }
+      ] },
+    { q: "在一段感情里，你更偏向扮演哪种角色？",
+      options: [
+        { text: "可靠的后盾，帮对方托底，解决所有难题", type: "A" },
+        { text: "同行的伙伴，一起发现生活里的所有美好", type: "B" },
+        { text: "热烈的太阳，主动表达爱意，带动所有氛围", type: "C" },
+        { text: "温柔的倾听者，包容情绪，和对方共同成长", type: "D" }
+      ] },
+    { q: "如果对方要远赴至冬执行长期任务，很长时间不能见面，你会？",
+      options: [
+        { text: "帮TA打点好所有行装，叮嘱安全，稳稳等TA归来", type: "A" },
+        { text: "笑着送TA启程，约定好分享沿途见闻，各自安好互不牵绊", type: "B" },
+        { text: "满是不舍却大方送别，每天都要分享日常，隔空传递心意", type: "C" },
+        { text: "认真和TA聊清顾虑，约定定期联络，给足精神上的支撑", type: "D" }
+      ] },
+    { q: "你认为感情里最重要的边界感是？",
+      options: [
+        { text: "彼此信守约定，不做让对方不安的事", type: "A" },
+        { text: "给彼此留足私人空间，不捆绑、不控制", type: "B" },
+        { text: "公开心意，让所有人都知道对方的特殊性", type: "C" },
+        { text: "尊重对方的想法，不把自己的意愿强加于人", type: "D" }
+      ] },
+    { q: "吵架的时候，你最在意的是？",
+      options: [
+        { text: "问题能不能彻底解决，之后会不会再犯同样的错", type: "A" },
+        { text: "会不会破坏轻松的相处氛围，能不能快点翻篇", type: "B" },
+        { text: "对方是不是还在乎自己，有没有把自己放在心上", type: "C" },
+        { text: "对方有没有听懂自己的感受，能不能共情自己的委屈", type: "D" }
+      ] },
+    { q: "你理想中这段感情的最终形态，最贴近？",
+      options: [
+        { text: "携手并肩，安稳长久，成为彼此最坚实的依靠", type: "A" },
+        { text: "结伴同行，看遍世间风景，永远保有浪漫与新鲜", type: "B" },
+        { text: "热烈坦荡，一起闯过所有难关，永远鲜活炽热", type: "C" },
+        { text: "灵魂契合，彼此成就，一起成为更好的人", type: "D" }
+      ] },
+    // —— 以下为扩充题（17–30）——
+    { q: "旅行中落脚的地方，你更看重？",
+      options: [
+        { text: "安稳舒适、设施周全，能好好休息", type: "A" },
+        { text: "风景独特、没人去过，充满未知", type: "B" },
+        { text: "热闹有人气，能交到新朋友", type: "C" },
+        { text: "安静有书卷气，能和TA聊心事", type: "D" }
+      ] },
+    { q: "收到心动之人的礼物，你最在意？",
+      options: [
+        { text: "对方是否记着自己真正需要的东西", type: "A" },
+        { text: "礼物是否新奇有趣、有心意", type: "B" },
+        { text: "包装是否用心、有没有仪式感", type: "C" },
+        { text: "礼物背后有没有读懂自己的喜好", type: "D" }
+      ] },
+    { q: "团队冒险分工，你更愿意承担？",
+      options: [
+        { text: "兜底决策、安排路线与补给", type: "A" },
+        { text: "探路开路、发现隐藏秘境", type: "B" },
+        { text: "正面迎敌、活跃队伍气氛", type: "C" },
+        { text: "后勤辅助、照顾队友情绪", type: "D" }
+      ] },
+    { q: "看到TA的社交动态，你会？",
+      options: [
+        { text: "留意TA提及的重要约定与近况", type: "A" },
+        { text: "点赞有趣的内容，不多干涉", type: "B" },
+        { text: "主动留言互动，大方表达在意", type: "C" },
+        { text: "仔细体会TA文字里的情绪起伏", type: "D" }
+      ] },
+    { q: "理想的告白方式更接近？",
+      options: [
+        { text: "郑重其事地把未来规划说清楚", type: "A" },
+        { text: "顺其自然，在旅途中水到渠成", type: "B" },
+        { text: "轰轰烈烈，当众直球地表白", type: "C" },
+        { text: "轻声细语，在彼此懂得时确认心意", type: "D" }
+      ] },
+    { q: "你更容易被哪种约会惊喜打动？",
+      options: [
+        { text: "提前很久安排好、稳妥落地的行程", type: "A" },
+        { text: "临时起意、说走就走的远行", type: "B" },
+        { text: "热闹盛大、有很多人祝福的派对", type: "C" },
+        { text: "手写书信、记录相处点滴的用心", type: "D" }
+      ] },
+    { q: "面对TA的小缺点，你的态度是？",
+      options: [
+        { text: "体谅并一起磨合，寻求长久相处之道", type: "A" },
+        { text: "包容随性，不刻意改变对方", type: "B" },
+        { text: "直接说出感受，打打闹闹就过去", type: "C" },
+        { text: "耐心倾听，理解缺点背后的原因", type: "D" }
+      ] },
+    { q: "你更向往哪种感情节奏？",
+      options: [
+        { text: "细水长流，稳步走向长期未来", type: "A" },
+        { text: "行云流水，保持各自的空间与自由", type: "B" },
+        { text: "热烈滚烫，每天都有心动瞬间", type: "C" },
+        { text: "温柔默契，精神上彼此依靠", type: "D" }
+      ] },
+    { q: "在提瓦特旅行，你最想和TA一起完成？",
+      options: [
+        { text: "立下共同的目标，逐一兑现约定", type: "A" },
+        { text: "漫无目的地周游七国看风景", type: "B" },
+        { text: "参加节日庆典，留下热闹回忆", type: "C" },
+        { text: "拜访学者贤者，交流想法与见闻", type: "D" }
+      ] },
+    { q: "你觉得恋爱里最浪漫的是？",
+      options: [
+        { text: "风雨来临时有人稳稳托底", type: "A" },
+        { text: "彼此独立又能随时同行", type: "B" },
+        { text: "明目张胆被偏爱和偏爱对方", type: "C" },
+        { text: "被对方真正理解和懂得", type: "D" }
+      ] },
+    { q: "如果闹了误会，你更在意？",
+      options: [
+        { text: "能不能把事情说清、避免重蹈覆辙", type: "A" },
+        { text: "不要影响相处的轻松心情", type: "B" },
+        { text: "对方是否还在乎自己", type: "C" },
+        { text: "对方是否理解自己的委屈", type: "D" }
+      ] },
+    { q: "你更容易被TA的哪一面吸引？",
+      options: [
+        { text: "成熟可靠、处事周全的担当", type: "A" },
+        { text: "洒脱随性、有趣自由的灵魂", type: "B" },
+        { text: "热情主动、元气明亮的样子", type: "C" },
+        { text: "温柔细腻、通透善解的内心", type: "D" }
+      ] },
+    { q: "闲暇时光，你更想和TA？",
+      options: [
+        { text: "一起规划料理生活、打理日常", type: "A" },
+        { text: "出门散步探索附近的新鲜角落", type: "B" },
+        { text: "找热闹的地方玩个痛快", type: "C" },
+        { text: "安静待在一起看书聊天互不打扰", type: "D" }
+      ] },
+    { q: "一段感情里，你最看重的安全感来自？",
+      options: [
+        { text: "对方的承诺与实际行动", type: "A" },
+        { text: "彼此尊重、互不捆绑的距离", type: "B" },
+        { text: "公开而坚定的偏爱", type: "C" },
+        { text: "灵魂相通、被理解的默契", type: "D" }
+      ] }
+  ],
+
+  // 元素图标
+  elements: { "岩":"🪨","风":"🍃","雷":"⚡","水":"💧","火":"🔥","草":"🌿","冰":"❄️" },
+
+  // 可抽取角色统计（截至 7.2 版本 / 2026年12月；口径含主角等可玩角色，以游戏内图鉴为准）
+  roster: { total: 124, five: 72, four: 52, version: "7.2", date: "2026年12月" },
+
+  // 元素默认资料：新增角色未填颜色/象征物/约会地时，按元素自动兜底
+  elemMeta: {
+    "岩": { color:"#C9A24B", colorName:"岩金色", symbol:["岩纹晶石","琉璃袋"], spot:"璃月港石板老街，并肩看港内归帆与灯火" },
+    "风": { color:"#7FB8D9", colorName:"风青色", symbol:["风之羽","塞西莉亚花"], spot:"蒙德风起地大橡树下，听风穿过枝叶" },
+    "雷": { color:"#B58BE0", colorName:"紫雷色", symbol:["雷鸟羽","紫晶块"], spot:"稻妻鸣神岛山道，看雷光掠过云层" },
+    "水": { color:"#5AA9E6", colorName:"沧蓝色", symbol:["星螺","澄晶"], spot:"枫丹廷水畔步道，沿运河慢慢散步" },
+    "火": { color:"#F08070", colorName:"焰橙色", symbol:["烈焰花","灼灼彩球"], spot:"纳塔部落篝火旁，看火光映着彼此的侧脸" },
+    "草": { color:"#5E8A6A", colorName:"草墨绿色", symbol:["帕蒂莎兰","劫波莲"], spot:"须弥雨林绿荫深处，听虫鸣与溪流" },
+    "冰": { color:"#8FC7D8", colorName:"霜冰色", symbol:["冰雾花","夜泊石"], spot:"至冬港雪色堤岸，并肩看落雪覆过码头" }
+  },
+
+  // 四倾向默认文案：新增角色未写专属分析时，按倾向兜底
+  tendencyDefault: {
+    A: { typeName:"契约守护型 · 细水长流的安全感追求者", typeReason:"你在感情里看重秩序与兑现：不信空泛甜言蜜语，更在意言行一致；反感试探与变数，偏爱稳定可控的相处节奏。承诺与底线是你心中感情的基石。", brief:"稳妥可靠、言出必行" },
+    B: { typeName:"自由浪漫型 · 灵魂同频的同行者", typeReason:"你反感被关系捆绑与控制，讨厌一成不变的沉闷相处。你更看重精神层面的同频共振，喜欢能和你一起探索新鲜事物、接住你奇思妙想的人；好的感情是结伴看世界，而非互相束缚。", brief:"自在随性、精神同频" },
+    C: { typeName:"炽烈奔赴型 · 明目张胆的偏爱爱好者", typeReason:"你在感情里直白热烈，讨厌暧昧拉扯与猜来猜去，喜欢就大方说出口。你看重仪式感与被偏爱的感觉，希望爱意看得见、摸得着；投入感情就全心全意，也期待同样炽热的回应。", brief:"热烈直白、主动奔赴" },
+    D: { typeName:"智性共情型 · 追求灵魂共鸣的精神派爱人", typeReason:"你在感情里最看重“懂得”，比起物质与外表，更在意精神层面的同频。你情绪细腻、感知力强，希望伴侣能理解你的想法、接住你的情绪；偏爱有深度的交流与彼此滋养的相处。", brief:"温柔通透、彼此懂得" }
+  },
+
+  // 结果库：key = 人格类型_性别池；值为【候选角色数组】，最终随机择一出现
+  // 性别池 female=女生匹配男角色，male=男生匹配女角色；any 默认走 female 池
+  results: {
+    "A_female": [
+      {
+        name: "钟离", region: "璃月", element: "岩", weapon: "长柄武器", title: "尘世闲游", star: 5,
+        quote: "欲买桂花同载酒，终不似，少年游。",
+        img: "assets/zhongli.jpg", stand: "assets/zhongli_stand.jpg", card: "assets/zhongli_card.jpg",
+        tag: "岩王帝君般的沉稳守护",
+        typeName: "契约守护型 · 细水长流的安全感追求者",
+        typeReason: "你在感情里有着极强的秩序感与务实底色：不信空泛甜言蜜语，更看重言行一致的兑现；反感试探与变数，偏爱稳定可控的相处节奏。承诺与底线是你心中感情的基石，这正是璃月契约精神在恋爱中的投射。",
+        matchReason: "钟离是提瓦特契约精神的化身，恰好契合你对“可靠”与“安稳”的核心期待。他行事沉稳有度、言出必行，看似疏离冷淡，实则会把在意的人默默护在身后，用不动声色的妥帖照顾替代直白告白，完全满足你对长久安稳感情的想象。",
+        spot: "璃月港 · 群玉阁观景露台。傍晚登楼俯瞰万家灯火与海面归帆，他慢悠悠讲着街巷历史与岩神往事，风里裹着琉璃百合的淡香；海灯节时并肩看漫天霄灯升空，是独属于你们的慢节奏厚重浪漫。",
+        symbol: ["琉璃百合", "岩元素刻印晶石"], colorName: "赭石金", color: "#C9A24B"
+      },
+      { name:"那维莱特", gender:"M", region:"枫丹", element:"水", weapon:"法器", title:"谕告的潮音", star:5, card:"assets/neuvillette_card.jpg"},
+      { name:"魈", gender:"M", region:"璃月", element:"风", weapon:"长柄武器", title:"护法夜叉", star:5, card:"assets/xiao_card.jpg"},
+      { name:"赛诺", gender:"M", region:"须弥", element:"雷", weapon:"长柄武器", title:"缄秘的裁遣", star:5, card:"assets/cyno_card.jpg"},
+      { name:"迪卢克", gender:"M", region:"蒙德", element:"火", weapon:"双手剑", title:"暗夜英雄", star:5, card:"assets/diluc_card.jpg"},
+      { name:"托马", gender:"M", region:"稻妻", element:"火", weapon:"长柄武器", title:"渡来介者", star:4, card:"assets/thoma_card.jpg"},
+      { name:"五郎", gender:"M", region:"稻妻", element:"岩", weapon:"弓", title:"戎犬锵锵", star:4, card:"assets/gorou_card.jpg"},
+      { name:"米卡", gender:"M", region:"蒙德", element:"冰", weapon:"长柄武器", title:"勘察骑士", star:4, card:"assets/mika_card.jpg"}
+    ],
+    "A_male": [
+      {
+        name: "凝光", region: "璃月", element: "岩", weapon: "法器", title: "天权星", star: 5,
+        quote: "群玉阁之上，可览璃月万象。",
+        img: "assets/ningguang.jpg", stand: "assets/ningguang_stand.jpg", card: "assets/ningguang_card.jpg",
+        tag: "天权星般的并肩同行",
+        typeName: "契约守护型 · 并肩同行的务实派爱人",
+        typeReason: "你在感情里追求对等与靠谱，反感虚无的暧昧与画饼式承诺。你倾向用实际行动表达心意，也期待对方同样有担当、讲分寸；你希望感情是彼此托底的联盟，而非单方面依附，稳定的未来与清晰的边界感是你最核心的需求。",
+        matchReason: "凝光是璃月七星中的“天权”，聪慧果决、信守契约，既有运筹帷幄的格局，也有坚守底线的原则。她不会黏腻依附，而是能和你并肩站在一起共同应对难题，通透且有分寸，懂得尊重你的空间，也会在你需要时给出最稳妥的支持。",
+        spot: "璃月港 · 新月轩顶楼雅座。临窗看港口船来船往，席间聊聊各自的规划与见闻，没有喧闹嬉闹，只有成年人之间从容的默契；餐后沿绯云坡慢慢散步，看霓裳花在夜色里舒展花瓣。",
+        symbol: ["摩拉金币", "霓裳花"], colorName: "朱砂金", color: "#B8543A"
+      },
+      { name:"雷电将军", gender:"F", region:"稻妻", element:"雷", weapon:"长柄武器", title:"一心净土", star:5, card:"assets/raiden_card.jpg"},
+      { name:"琴", gender:"F", region:"蒙德", element:"风", weapon:"单手剑", title:"蒲公英骑士", star:5, card:"assets/jean_card.jpg"},
+      { name:"久岐忍", gender:"F", region:"稻妻", element:"雷", weapon:"单手剑", title:"烦恼刈除", star:4, card:"assets/shinobu_card.jpg"},
+      { name:"诺艾尔", gender:"F", region:"蒙德", element:"岩", weapon:"双手剑", title:"未授勋之花", star:4, card:"assets/noelle_card.jpg"}
+    ],
+    "B_female": [
+      {
+        name: "枫原万叶", region: "稻妻", element: "风", weapon: "单手剑", title: "拾绪者", star: 5,
+        quote: "风雪的英雄故事，就由风来传颂吧。",
+        img: "assets/kazuha.jpg", stand: "assets/kazuha_stand.jpg", card: "assets/kazuha_card.jpg",
+        tag: "如风一般的灵魂同频",
+        typeName: "自由浪漫型 · 灵魂同频的风系爱人",
+        typeReason: "你天生反感被关系捆绑与控制，讨厌一成不变的沉闷相处。你更看重精神层面的同频共振，喜欢能和你一起探索新鲜事物、接住你所有奇思妙想的人；好的感情是“结伴看世界”，而非互相束缚，像蒙德的风一样自在随性。",
+        matchReason: "万叶是如风一般的少年，自由、通透、自带浪漫诗意，完全适配你对“不束缚的爱”的期待。他不会用关系捆绑你，反而带你去看更广阔的风景；他细腻敏感，能读懂你没说出口的情绪，却从不过度追问，在一起每一天都有新惊喜，却从不会有窒息感。",
+        spot: "蒙德 · 摘星崖。日落时分爬到崖顶，吹着蒙德的风看果酒湖与风车连成一片。他随口吟出新作短诗，你们并排躺着看云，也可以一起张开风之翼滑翔到山脚，塞西莉亚花随风摇曳，是属于风系爱人的纯粹浪漫。",
+        symbol: ["红枫叶", "塞西莉亚花"], colorName: "天青蓝", color: "#7FB8D9"
+      },
+      { name:"流浪者", gender:"M", region:"稻妻", element:"风", weapon:"法器", title:"浮浪人", star:5, card:"assets/wanderer_card.jpg"},
+      { name:"林尼", gender:"M", region:"枫丹", element:"火", weapon:"弓", title:"枫丹魔术师", star:5, card:"assets/lyney_card.jpg"},
+      { name:"温迪", gender:"M", region:"蒙德", element:"风", weapon:"弓", title:"风色诗人", star:5, card:"assets/venti_card.jpg"},
+      { name:"卡维", gender:"M", region:"须弥", element:"草", weapon:"双手剑", title:"礼赞撷景", star:4, card:"assets/kaveh_card.jpg"},
+      { name:"行秋", gender:"M", region:"璃月", element:"水", weapon:"单手剑", title:"古华书派", star:4, card:"assets/xingqiu_card.jpg"},
+      { name:"凯亚", gender:"M", region:"蒙德", element:"冰", weapon:"单手剑", title:"海风之梦", star:4, card:"assets/kaeya_card.jpg"},
+      { name:"鹿野院平藏", gender:"M", region:"稻妻", element:"风", weapon:"法器", title:"心朝乂安", star:4, card:"assets/heizou_card.jpg"},
+      { name:"嘉明", gender:"M", region:"璃月", element:"火", weapon:"双手剑", title:"骏猊頕首", star:4, card:"assets/gaming_card.jpg"},
+      { name:"欧洛伦", gender:"M", region:"纳塔", element:"雷", weapon:"弓", title:"深黯的谜烟", star:4, card:"assets/ororon_card.jpg"}
+    ],
+    "B_male": [
+      {
+        name: "北斗", region: "璃月", element: "雷", weapon: "双手剑", title: "南十字船长", star: 4,
+        quote: "欲要我低头，先问问我手中的剑。",
+        img: "assets/beidou.jpg", stand: "assets/beidou_stand.jpg", card: "assets/beidou_card.jpg",
+        tag: "江湖意气的冒险搭档",
+        typeName: "自由浪漫型 · 江湖意气的同行者",
+        typeReason: "你讨厌刻板无趣的感情模式，偏爱洒脱自在的相处节奏。你不喜欢被条条框框困住，向往能和爱人一起闯荡、一起体验未知的生活；对你而言，伴侣首先是并肩的伙伴，其次才是恋人，你欣赏有主见、有气魄的灵魂，反感黏腻与依附。",
+        matchReason: "北斗是南十字船队的船长，豪爽洒脱、有胆有识，自带江湖儿女的意气风发。她不会困在闺阁等你庇护，反而拉着你一起闯过所有风浪、看遍七国风景；她坦荡真诚，喜欢就大大方方说出口，相处轻松痛快，你们是爱人，更是最合拍的冒险搭档。",
+        spot: "璃月孤云阁 · 爱心岛。乘南十字小船登岛，并肩看海，她讲起海上航行遇到的奇闻轶事，兴致来了还能一起下海找宝箱。这座天然心形小岛自带浪漫彩蛋，搭配她的江湖意气，既有肆意潇洒的自在，也有暗藏的温柔心意。",
+        symbol: ["南十字船锚", "海灵芝"], colorName: "深海蓝", color: "#3E6E9E"
+      },
+      { name:"芙宁娜", gender:"F", region:"枫丹", element:"水", weapon:"单手剑", title:"不休独舞", star:5, card:"assets/furina_card.jpg"},
+      { name:"夜兰", gender:"F", region:"璃月", element:"水", weapon:"弓", title:"幽客", star:5, card:"assets/yelan_card.jpg"},
+      { name:"妮露", gender:"F", region:"须弥", element:"水", weapon:"单手剑", title:"莲光落舞", star:5, card:"assets/nilou_card.jpg"},
+      { name:"琳妮特", gender:"F", region:"枫丹", element:"风", weapon:"单手剑", title:"机巧戏法", star:4, card:"assets/lynette_card.jpg"},
+      { name:"夏洛蒂", gender:"F", region:"枫丹", element:"冰", weapon:"法器", title:"晴照", star:4, card:"assets/charlotte_card.jpg"},
+      { name:"绮良良", gender:"F", region:"稻妻", element:"草", weapon:"单手剑", title:"檐宇猫游", star:4, card:"assets/kirara_card.jpg"},
+      { name:"云堇", gender:"F", region:"璃月", element:"岩", weapon:"长柄武器", title:"云翰社", star:4, card:"assets/yunjin_card.jpg"},
+      { name:"菲谢尔", gender:"F", region:"蒙德", element:"雷", weapon:"弓", title:"断罪皇女", star:4, card:"assets/fischl_card.jpg"},
+      { name:"早柚", gender:"F", region:"稻妻", element:"风", weapon:"双手剑", title:"忍法", star:4, card:"assets/sayu_card.jpg"}
+    ],
+    "C_female": [
+      {
+        name: "达达利亚", region: "至冬", element: "水", weapon: "弓", title: "公子", star: 5,
+        quote: "战斗，是最直接的交流方式。",
+        img: "assets/tartaglia.jpg", stand: "assets/tartaglia_stand.jpg", card: "assets/tartaglia_card.jpg",
+        tag: "明目张胆的热烈偏爱",
+        typeName: "炽烈奔赴型 · 明目张胆的偏爱爱好者",
+        typeReason: "你在感情里直白又热烈，讨厌暧昧拉扯与猜来猜去，喜欢就要大方说出口。你看重仪式感与被偏爱的感觉，希望爱意看得见、摸得着；投入感情就会全心全意，也期待对方用同样炽热的心意回应，平淡相处会让你觉得乏味。",
+        matchReason: "达达利亚直率热烈，带着少年气的好胜心，爱一个人就会明目张胆地偏爱。他不会藏着掖着，喜欢就大大方方表现出来，给你制造数不清的惊喜与仪式感；在外是杀伐果断的执行官，在你面前却会露出幼稚又真诚的一面，把所有温柔和热情都给你。",
+        spot: "璃月港 · 绯云坡夜市。挤在热闹人群里挨个逛小吃摊，他抢着帮你拎东西，陪你玩套圈打气球，赢来的小玩偶全塞给你；人多时自然地把你护在身侧，海灯节还能一起放霄灯，普通夜晚都变得鲜活明亮。",
+        symbol: ["愚人众徽记", "星螺"], colorName: "焰红色", color: "#E0655A"
+      },
+      { name:"莱欧斯利", gender:"M", region:"枫丹", element:"冰", weapon:"双手剑", title:"寂罪的密使", star:5, card:"assets/wriothesley_card.jpg"},
+      { name:"班尼特", gender:"M", region:"蒙德", element:"火", weapon:"单手剑", title:"命运试金石", star:4, card:"assets/bennett_card.jpg"},
+      { name:"雷泽", gender:"M", region:"蒙德", element:"雷", weapon:"双手剑", title:"狼少年", star:4, card:"assets/razor_card.jpg"},
+      { name:"基尼奇", gender:"M", region:"纳塔", element:"草", weapon:"双手剑", title:"焮火铸魂", star:5, card:"assets/kinich_card.jpg"}
+    ],
+    "C_male": [
+      {
+        name: "宵宫", region: "稻妻", element: "火", weapon: "弓", title: "琉焰华舞", star: 5,
+        quote: "烟花稍纵即逝，所以才要把它刻进心里。",
+        img: "assets/yoimiya.jpg", stand: "assets/yoimiya_stand.jpg", card: "assets/yoimiya_card.jpg",
+        tag: "烟火气十足的治愈小太阳",
+        typeName: "炽烈奔赴型 · 烟火气十足的治愈系爱人",
+        typeReason: "你喜欢鲜活热烈的感情，偏爱开朗直白、能带动你情绪的伴侣。你不喜欢沉闷冷战与别扭试探，觉得爱就该坦荡表达；容易被元气温暖的人吸引，希望感情里充满笑声与惊喜，好的爱情是两个人一起热热闹闹把平凡日子过出花来。",
+        matchReason: "宵宫是稻妻的“夏日女王”，像烟火一样明亮热烈，开朗又温柔，永远能给身边人带来快乐。她直白真诚，喜欢你就大大方方表现出来，制造数不清的小惊喜；心思细腻，总能注意到你的低落，变着法子哄你开心，像小太阳一样照亮你的生活。",
+        spot: "稻妻 · 鸣神岛花见坂祭典。穿浴衣捞金鱼、吃章鱼烧、看神舆巡行，最后在长野原烟花店的屋顶，看她为你专属燃放的烟火。烟火炸开的瞬间她笑着转头看你，眼里映着漫天星火，身边飘着绯樱绣球的花瓣。",
+        symbol: ["烟花棒", "绯樱绣球"], colorName: "樱绯色", color: "#F09BB4"
+      },
+      { name:"胡桃", gender:"F", region:"璃月", element:"火", weapon:"长柄武器", title:"雪霁梅香", star:5, card:"assets/hu-tao_card.jpg"},
+      { name:"娜维娅", gender:"F", region:"枫丹", element:"岩", weapon:"双手剑", title:"绣雨垂香", star:5, card:"assets/navia_card.jpg"},
+      { name:"优菈", gender:"F", region:"蒙德", element:"冰", weapon:"双手剑", title:"浪沫旋舞", star:5, card:"assets/eula_card.jpg"},
+      { name:"迪希雅", gender:"F", region:"须弥", element:"火", weapon:"双手剑", title:"炽鬃之狮", star:5, card:"assets/dehya_card.jpg"},
+      { name:"阿蕾奇诺", gender:"F", region:"至冬", element:"火", weapon:"长柄武器", title:"孤暝厄月", star:5, card:"assets/arlecchino_card.jpg"},
+      { name:"克洛琳德", gender:"F", region:"枫丹", element:"雷", weapon:"单手剑", title:"秉烛狝影", star:5, card:"assets/clorinde_card.jpg"},
+      { name:"香菱", gender:"F", region:"璃月", element:"火", weapon:"长柄武器", title:"万民百味", star:4, card:"assets/xiangling_card.jpg"},
+      { name:"辛焱", gender:"F", region:"璃月", element:"火", weapon:"双手剑", title:"红乐团", star:4, card:"assets/xinyan_card.jpg"}
+    ],
+    "D_female": [
+      {
+        name: "艾尔海森", region: "须弥", element: "草", weapon: "单手剑", title: "书记官", star: 5,
+        quote: "不必为虚名停留，理性自会指引方向。",
+        img: "assets/alhaitham.jpg", stand: "assets/alhaitham_stand.jpg", card: "assets/alhaitham_card.jpg",
+        tag: "灵魂知己般的精神共鸣",
+        typeName: "智性共情型 · 追求灵魂共鸣的精神派爱人",
+        typeReason: "你在感情里最看重“懂得”二字，比起物质与外表，更在意精神层面的同频。你情绪细腻、感知力强，希望伴侣能理解你的想法、接住你的情绪；反感肤浅闲聊与无效陪伴，偏爱有深度的交流与彼此滋养的相处，好的爱情是互相成就、一起成长。",
+        matchReason: "艾尔海森是须弥教令院的书记官，理性、通透、有完整的精神世界，满足你对“智性恋”的全部期待。他不会说空洞情话，却能精准读懂你的逻辑与情绪，一针见血帮你理清思路；尊重你的边界与独立空间，不过度干涉，却在你需要时给出最可靠的支持，你们是爱人也是精神知己。",
+        spot: "须弥 · 禅那园露天书亭。避开教令院的喧闹，在绿植环绕的亭子里并肩看书，偶尔交流彼此的观点。午后阳光透过树叶洒下，风里裹着帕蒂莎兰的淡香，不用刻意找话题，安静陪伴也足够有意义，是属于智性恋人的松弛约会。",
+        symbol: ["智慧之冠徽章", "帕蒂莎兰"], colorName: "草墨绿", color: "#5E8A6A"
+      },
+      { name:"提纳里", gender:"M", region:"须弥", element:"草", weapon:"弓", title:"浅蔚轻行", star:5, card:"assets/tighnari_card.jpg"},
+      { name:"神里绫人", gender:"M", region:"稻妻", element:"水", weapon:"单手剑", title:"磐祭叶守", star:5, card:"assets/ayato_card.jpg"},
+      { name:"白术", gender:"M", region:"璃月", element:"草", weapon:"法器", title:"遵生合和", star:5, card:"assets/baizhu_card.jpg"},
+      { name:"阿贝多", gender:"M", region:"蒙德", element:"岩", weapon:"单手剑", title:"白垩之子", star:5, card:"assets/albedo_card.jpg"},
+      { name:"重云", gender:"M", region:"璃月", element:"冰", weapon:"单手剑", title:"孤辰新友", star:4, card:"assets/chongyun_card.jpg"},
+      { name:"菲米尼", gender:"M", region:"枫丹", element:"冰", weapon:"双手剑", title:"海露", star:4, card:"assets/freminet_card.jpg"},
+      { name:"赛索斯", gender:"M", region:"须弥", element:"雷", weapon:"弓", title:"衡明知度", star:4, card:"assets/sethos_card.jpg"}
+    ],
+    "D_male": [
+      {
+        name: "纳西妲", region: "须弥", element: "草", weapon: "法器", title: "小吉祥草王", star: 5,
+        quote: "万物皆有灵，愿你被世界温柔以待。",
+        img: "assets/nahida.jpg", stand: "assets/nahida_stand.jpg", card: "assets/nahida_card.jpg",
+        tag: "全然接纳的温柔治愈",
+        typeName: "智性共情型 · 温柔治愈的灵魂伴侣",
+        typeReason: "你偏爱温柔通透、有智慧的伴侣，容易被细腻的共情力打动。你不喜欢吵闹强势的相处模式，更看重彼此的理解与包容；希望感情是互相治愈的，对方能读懂你藏起来的柔软，也陪你一起变得更好，“被懂得”是你心中最顶级的浪漫。",
+        matchReason: "纳西妲是须弥的草神，拥有最通透的智慧与最柔软的共情力，能轻易读懂你内心的想法与情绪，从不让你觉得不被理解。她温柔却有力量，不会一味依附你，反而给你很多精神上的指引与支持；尊重你的所有想法，陪你一起探索成长，既是爱人，也是最懂你的灵魂知己。",
+        spot: "须弥 · 净善宫空中花园。在被绿植与花朵环绕的空中平台安静聊天，她讲须弥大地的故事、兰那罗的传说，也认真听你讲自己的经历。风里带着草木清香，脚下是整座须弥城的风景，没有喧嚣，只有灵魂的交流。",
+        symbol: ["兰那罗小木雕", "劫波莲"], colorName: "草白绿", color: "#8FBF8A"
+      },
+      { name:"神里绫华", gender:"F", region:"稻妻", element:"冰", weapon:"单手剑", title:"白鹭霜华", star:5, card:"assets/ayaka_card.jpg"},
+      { name:"甘雨", gender:"F", region:"璃月", element:"冰", weapon:"弓", title:"循仙踪兮天遒", star:5, card:"assets/ganyu_card.jpg"},
+      { name:"珊瑚宫心海", gender:"F", region:"稻妻", element:"水", weapon:"法器", title:"真珠之智", star:5, card:"assets/kokomi_card.jpg"},
+      { name:"八重神子", gender:"F", region:"稻妻", element:"雷", weapon:"法器", title:"鸣神大社宫司", star:5, card:"assets/yae_card.jpg"},
+      { name:"申鹤", gender:"F", region:"璃月", element:"冰", weapon:"长柄武器", title:"孤辰新梦", star:5, card:"assets/shenhe_card.jpg"},
+      { name:"刻晴", gender:"F", region:"璃月", element:"雷", weapon:"单手剑", title:"玉衡星", star:5, card:"assets/keqing_card.jpg"},
+      { name:"莫娜", gender:"F", region:"蒙德", element:"水", weapon:"法器", title:"星命定轨", star:5, card:"assets/mona_card.jpg"},
+      { name:"希格雯", gender:"F", region:"枫丹", element:"水", weapon:"弓", title:"白松", star:5, card:"assets/sigewinne_card.jpg"},
+      { name:"艾梅莉埃", gender:"F", region:"枫丹", element:"草", weapon:"法器", title:"千缕之踪", star:5, card:"assets/emilie_card.jpg"},
+      { name:"砂糖", gender:"F", region:"蒙德", element:"风", weapon:"法器", title:"无非天才", star:4, card:"assets/sucrose_card.jpg"},
+      { name:"柯莱", gender:"F", region:"须弥", element:"草", weapon:"弓", title:"幽思闪念", star:4, card:"assets/collei_card.jpg"},
+      { name:"珐露珊", gender:"F", region:"须弥", element:"风", weapon:"法器", title:"机巧天成", star:4, card:"assets/faruzan_card.jpg"},
+      { name:"莱依拉", gender:"F", region:"须弥", element:"冰", weapon:"单手剑", title:"星夜", star:4, card:"assets/layla_card.jpg"},
+      { name:"瑶瑶", gender:"F", region:"璃月", element:"草", weapon:"长柄武器", title:"仙蕊玲珑", star:4, card:"assets/yaoyao_card.jpg"},
+      { name:"芭芭拉", gender:"F", region:"蒙德", element:"水", weapon:"法器", title:"闪耀偶像", star:4, card:"assets/barbara_card.jpg"}
+    ]
+  }
+};
+
+/* ===================== 以下为页面逻辑，一般无需修改 ===================== */
+const $ = id => document.getElementById(id);
+let state = { gender: null, qIndex: 0, quiz: [], scores: { A:0, B:0, C:0, D:0 } };
+
+// 洗牌（Fisher–Yates）
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+// 补全新增角色的缺省字段（模板兜底，后续可逐批替换为专属文案）
+function fillDefaults(r, type){
+  const def = CONFIG.tendencyDefault[type] || {};
+  const em = CONFIG.elemMeta[r.element] || CONFIG.elemMeta["风"];
+  r.typeName   = r.typeName   || def.typeName || "";
+  r.typeReason = r.typeReason || def.typeReason || "";
+  r.matchReason= r.matchReason|| `作为${r.region||"提瓦特"}的${r.title||"旅人"}（${r.element||""}·${r.weapon||""}），ta的气质与你这一类人最为相投：${def.brief||""}。相处中ta会用自己擅长的方式照顾你，是能与你并肩同行的那一位。`;
+  r.spot       = r.spot       || em.spot;
+  r.symbol     = (r.symbol && r.symbol.length) ? r.symbol : em.symbol;
+  r.color      = r.color      || em.color;
+  r.colorName  = r.colorName  || em.colorName;
+  r.quote      = r.quote      || "在提瓦特的旅途中，与你相遇已是最好的安排。";
+  return r;
+}
+
+// 图片安全加载：无图或加载失败时，降级为元素渐变占位卡
+function safeImg(el, src, name, element){
+  const em = CONFIG.elemMeta[element] || CONFIG.elemMeta["风"];
+  el.onerror = ()=>{
+    el.onerror = null;
+    const ph = document.createElement("div");
+    ph.className = "img-ph " + el.className;
+    ph.style.background = `linear-gradient(160deg, ${em.color}33, #FFF7F1)`;
+    ph.innerHTML = `<span class="ph-ic">${CONFIG.elements[element]||"✦"}</span><span class="ph-tx">${(name||"旅").slice(0,1)}</span>`;
+    el.replaceWith(ph);
+  };
+  if(src){ el.src = src; } else { el.onerror(); }
+}
+
+// 渲染首页性别选项
+function renderGender(){
+  const box = $("genderOpts");
+  box.innerHTML = "";
+  CONFIG.genders.forEach(g=>{
+    const el = document.createElement("div");
+    el.className = "gender-opt";
+    el.textContent = g.label;
+    el.onclick = ()=>{ state.gender = g.id; [...box.children].forEach(c=>c.classList.remove("on")); el.classList.add("on"); };
+    box.appendChild(el);
+  });
+}
+
+function show(view){
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  $(view).classList.add("active");
+  window.scrollTo(0,0);
+}
+
+$("btnStart").onclick = ()=>{
+  if(!state.gender){ alert("请先选择你的性别哦～"); return; }
+  // 从 30 题题库随机抽取 16 题
+  state.quiz = shuffle(CONFIG.questions).slice(0,16);
+  state.qIndex = 0;
+  state.scores = { A:0, B:0, C:0, D:0 };
+  show("view-quiz"); renderQuestion();
+};
+
+function renderQuestion(){
+  const q = state.quiz[state.qIndex];
+  $("qnum").textContent = `${state.qIndex+1}/${state.quiz.length}`;
+  $("bar").style.width = (state.qIndex/state.quiz.length*100)+"%";
+  $("qTitle").textContent = q.q;
+  const list = $("optionList"); list.innerHTML="";
+  const letters = ["A","B","C","D"];
+  q.options.forEach((op,i)=>{
+    const el = document.createElement("button");
+    el.className="option";
+    el.innerHTML = `<span class="dot">${letters[i]}</span><span class="txt">${op.text}</span>`;
+    el.onclick = ()=>{
+      el.classList.add("sel");
+      state.scores[op.type]++;
+      setTimeout(()=>{
+        state.qIndex++;
+        if(state.qIndex < state.quiz.length) renderQuestion();
+        else finish();
+      }, 220);
+    };
+    list.appendChild(el);
+  });
+}
+
+function finish(){
+  // 取最高分类型
+  const type = Object.entries(state.scores).sort((a,b)=>b[1]-a[1])[0][0];
+  // 性别池：女生 female 匹配男角色；男生 male 匹配女角色；不限默认走 female 池
+  const pool = state.gender === "male" ? "male" : "female";
+  let candidates = CONFIG.results[`${type}_${pool}`] || CONFIG.results[`${type}_female`] || [];
+  if(!candidates.length){
+    candidates = Object.keys(CONFIG.results).filter(k=>k.startsWith(type+"_")).flatMap(k=>CONFIG.results[k]);
+  }
+  // 候选不唯一时随机择一；缺省字段按倾向/元素模板兜底
+  const r = fillDefaults(candidates[Math.floor(Math.random()*candidates.length)], type);
+
+  // 结果页背景：按象征色柔和渐变
+  $("view-result").style.background = `linear-gradient(165deg, ${r.color}2E 0%, #FFF7F1 58%, #FFFFFF 100%)`;
+
+  // 立绘大图卡
+  $("resElement").textContent = CONFIG.elements[r.element] || "✦";
+  $("resName").textContent = r.name;
+  $("resTitle").textContent = r.title + " · " + r.region;
+  // 立绘大图卡：有整卡海报则整图铺满，否则用立绘 + 叠加文字层
+  const heroCard = $("heroCard");
+  if(r.card){
+    heroCard.classList.add("card-mode");
+    safeImg($("resStandMain"), r.card, r.name, r.element);
+  }else{
+    heroCard.classList.remove("card-mode");
+    safeImg($("resStandMain"), r.stand, r.name, r.element);
+  }
+  $("resQuote").textContent = "「" + r.quote + "」";
+
+  // 人格解读
+  $("resType").textContent = r.typeName;
+  $("resTypeReason").textContent = r.typeReason;
+  $("resMatch").textContent = r.matchReason;
+  $("resSpot").textContent = r.spot;
+  $("resSymbol").innerHTML = r.symbol.map(s=>`<span class="chip">${s}</span>`).join("");
+  $("resColorDot").style.background = r.color;
+  $("resColorName").textContent = r.colorName;
+
+  $("bar").style.width = "100%";
+  show("view-result");
+}
+
+$("btnRetry").onclick = ()=>{ state.gender=null; renderGender(); show("view-home"); };
+
+// 背景装饰圆点
+(function(){
+  const d = $("deco");
+  const colors = ["#FFE4EC","#EDE4FF","#E2F2FF","#FFEFD9"];
+  for(let i=0;i<10;i++){
+    const s=document.createElement("span");
+    const size=20+Math.random()*60;
+    s.style.width=size+"px"; s.style.height=size+"px";
+    s.style.background=colors[i%colors.length];
+    s.style.left=Math.random()*100+"%"; s.style.top=Math.random()*100+"%";
+    d.appendChild(s);
+  }
+})();
+
+renderGender();
+</script>
+</body>
+</html>
